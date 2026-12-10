@@ -1,4 +1,6 @@
-# 🔍 CodeLens
+<img src="logo.png" width="96" alt="CodeLens logo">
+
+# CodeLens
 
 AI-assisted architecture visualizer and repo auditor. Paste source code or point it at a public GitHub repo and get an interactive dependency graph, a health score, audit findings and plain-language explanations.
 
@@ -44,6 +46,7 @@ Overview review sends file names, structure and findings only. With a file node 
 
 ```
 index.html   markup
+favicon.svg  logo (logo.png / favicon.png are renders of it)
 style.css    styles
 app.js       parsing, analysis, layout, rendering, GitHub + AI calls
 ```
