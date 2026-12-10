@@ -15,7 +15,7 @@ textarea{height:200px;resize:vertical;font:12px/1.4 ui-monospace,Menlo,monospace
 :focus-visible{outline:2px solid var(--blue);outline-offset:1px}
 
 .top{display:flex;align-items:center;gap:18px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
-.brand{display:flex;align-items:baseline;gap:8px}
+.brand{display:flex;align-items:center;gap:8px}
 .brand h1{margin:0;font-size:22px}
 .beta{background:#6d28d9;color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px}
 .brand small{color:var(--mut)}
