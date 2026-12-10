@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Aakash Padhiyar">
+<meta name="description" content="Paste source code or a GitHub repo and get interactive architecture diagrams, dependency graphs and audit findings.">
+<title>CodeLens — AI Architecture Visualizer</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><h1>CodeLens</h1><span class="beta">BETA</span><small>Architecture Visualizer</small></div>
+  <div class="tools">
+    <button id="zo" title="Zoom out">−</button><span id="zoom">100%</span><button id="zi" title="Zoom in">+</button><button id="fit" title="Fit to screen">🎯</button>
+    <i class="sep"></i>
+    <button id="relayout">🧭 Auto layout</button>
+    <button id="expsvg">🖼 SVG</button>
+    <button id="expjson">⬇ JSON</button>
+  </div>
+  <button id="analyze" class="primary">⚡ Analyze</button>
+</header>
+
+<div class="app">
+  <aside id="left">
+    <section>
+      <h2>Source code</h2>
+      <textarea id="src" spellcheck="false" placeholder="Paste code here.&#10;&#10;Multiple files: start each with a line like&#10;// FILE: src/app.js   (or  # FILE: app.py)"></textarea>
+      <div class="row"><button id="sample">Load sample</button><button id="clear">Clear</button></div>
+    </section>
+    <section>
+      <h2>Audit a GitHub repo</h2>
+      <input id="gh" placeholder="owner/repo or github.com URL" spellcheck="false">
+      <button id="ghgo" class="wide">🔍 Fetch &amp; analyze</button>
+      <p id="status" class="status"></p>
+    </section>
+    <section>
+      <h2>AI review (optional)</h2>
+      <select id="aip">
+        <option value="pollinations">Pollinations — free, no key</option>
+        <option value="ollama">Ollama — local, free</option>
+        <option value="groq">Groq — free tier key</option>
+        <option value="openrouter">OpenRouter — free models</option>
+        <option value="custom">Custom OpenAI-compatible</option>
+      </select>
+      <input id="aiurl" placeholder="Base URL" spellcheck="false">
+      <input id="aimodel" placeholder="Model" spellcheck="false">
+      <input id="aikey" type="password" placeholder="API key (if required)" autocomplete="off">
+      <button id="aigo" class="wide">✨ Explain with AI</button>
+      <p class="status">Overview sends file names, structure and findings only. With a file node selected, the first 4000 characters of that file are also sent to the provider.</p>
+    </section>
+    <section>
+      <h2>Filters</h2>
+      <input id="q" placeholder="Search nodes…" spellcheck="false">
+      <div id="filters"></div>
+      <h2 class="mt">Legend</h2>
+      <div id="legend"></div>
+    </section>
+  </aside>
+
+  <main>
+    <svg id="cv" xmlns="http://www.w3.org/2000/svg"><defs id="defs"></defs><g id="vp"></g></svg>
+    <div id="empty">Paste code or load a GitHub repo, then press <b>Analyze</b>.</div>
+  </main>
+
+  <aside id="right"></aside>
+</div>
+<footer>Created &amp; developed by <a href="https://aakashpadhiyar.github.io/" target="_blank" rel="noopener author">Aakash Padhiyar</a> · <a href="https://github.com/aakashpadhiyar/codelens" target="_blank" rel="noopener">Source on GitHub</a></footer>
+<script src="app.js"></script>
+</body>
+</html>
