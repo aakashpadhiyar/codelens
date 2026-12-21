@@ -54,3 +54,7 @@ app.js       parsing, analysis, layout, rendering, GitHub + AI calls
 ## Author
 
 Created and developed by **[Aakash Padhiyar](https://aakashpadhiyar.github.io/)**.
+
+## License
+
+[MIT](LICENSE). Free to use, modify and distribute.
