@@ -4,70 +4,76 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="author" content="Aakash Padhiyar">
-<meta name="description" content="Paste source code or a GitHub repo and get interactive architecture diagrams, dependency graphs and audit findings.">
-<title>CodeLens — AI Architecture Visualizer</title>
+<meta name="description" content="Paste source code or a public GitHub repo and get a map of how its files depend on each other, with problems marked and the lines that cause them.">
+<title>CodeLens: see how a codebase fits together</title>
+<link rel="canonical" href="https://aakashpadhiyar.github.io/codelens/">
+<meta property="og:title" content="CodeLens: see how a codebase fits together">
+<meta property="og:description" content="Turn a GitHub repo or pasted code into a map of its files, with the problems marked.">
+<meta property="og:image" content="https://aakashpadhiyar.github.io/codelens/logo.png">
+<meta name="theme-color" content="#2438f5">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="logo.png">
+<link rel="preload" href="fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top">
-  <div class="brand"><img src="favicon.svg" width="32" height="32" alt=""><h1>CodeLens</h1><span class="beta">BETA</span><small>Architecture Visualizer</small></div>
-  <div class="tools">
-    <button id="zo" title="Zoom out">−</button><span id="zoom">100%</span><button id="zi" title="Zoom in">+</button><button id="fit" title="Fit to screen">🎯</button>
-    <i class="sep"></i>
-    <button id="relayout">🧭 Auto layout</button>
-    <button id="expsvg">🖼 SVG</button>
-    <button id="expjson">⬇ JSON</button>
-  </div>
-  <button id="analyze" class="primary">⚡ Analyze</button>
-</header>
-
 <div class="app">
-  <aside id="left">
+  <aside id="left" aria-label="Choose code">
+    <div class="start">
+      <a class="brand" href="./"><img src="favicon.svg" width="34" height="34" alt="">CodeLens</a>
+      <h1>See how a codebase fits together</h1>
+      <div class="seg" role="group" aria-label="Where the code is"><button type="button" data-from="repo" aria-pressed="true">GitHub repo</button><button type="button" data-from="paste" aria-pressed="false">Paste code</button></div>
+      <div id="fromRepo">
+        <label for="gh">Public repo</label>
+        <input id="gh" placeholder="owner/repo or a github.com link" spellcheck="false" autocapitalize="off" autocomplete="off">
+        <button id="ghgo" class="primary">Map this repo</button>
+      </div>
+      <div id="fromPaste" hidden>
+        <label for="src">Your code</label>
+        <textarea id="src" spellcheck="false" placeholder="Paste one file, or several.&#10;&#10;Start each file with its name:&#10;// FILE: src/app.js"></textarea>
+        <button id="analyze" class="primary">Map this code</button>
+        <div class="row"><button id="sample">Load sample</button><button id="clear">Clear</button></div>
+      </div>
+      <p id="status" class="status" role="status"></p>
+    </div>
     <section>
-      <h2>Source code</h2>
-      <textarea id="src" spellcheck="false" placeholder="Paste code here.&#10;&#10;Multiple files: start each with a line like&#10;// FILE: src/app.js   (or  # FILE: app.py)"></textarea>
-      <div class="row"><button id="sample">Load sample</button><button id="clear">Clear</button></div>
-    </section>
-    <section>
-      <h2>Audit a GitHub repo</h2>
-      <input id="gh" placeholder="owner/repo or github.com URL" spellcheck="false">
-      <button id="ghgo" class="wide">🔍 Fetch &amp; analyze</button>
-      <p id="status" class="status"></p>
-    </section>
-    <section>
-      <h2>AI review (optional)</h2>
-      <select id="aip">
-        <option value="pollinations">Pollinations — free, no key</option>
-        <option value="ollama">Ollama — local, free</option>
-        <option value="groq">Groq — free tier key</option>
-        <option value="openrouter">OpenRouter — free models</option>
-        <option value="custom">Custom OpenAI-compatible</option>
-      </select>
-      <input id="aiurl" placeholder="Base URL" spellcheck="false">
-      <input id="aimodel" placeholder="Model" spellcheck="false">
-      <input id="aikey" type="password" placeholder="API key (if required)" autocomplete="off">
-      <button id="aigo" class="wide">✨ Explain with AI</button>
-      <p class="status">Overview sends file names, structure and findings only. With a file node selected, the first 4000 characters of that file are also sent to the provider.</p>
-    </section>
-    <section>
-      <h2>Filters</h2>
-      <input id="q" placeholder="Search nodes…" spellcheck="false">
+      <h2>Show on the map</h2>
+      <input id="q" type="search" placeholder="Find a file" aria-label="Find a file" spellcheck="false">
       <div id="filters"></div>
-      <h2 class="mt">Legend</h2>
       <div id="legend"></div>
     </section>
+    <details>
+      <summary>Ask an AI to review it</summary>
+      <label for="aip">Provider</label>
+      <select id="aip">
+        <option value="pollinations">Pollinations (free, no key)</option>
+        <option value="ollama">Ollama (runs on your computer)</option>
+        <option value="groq">Groq (free key)</option>
+        <option value="openrouter">OpenRouter (free models, needs a key)</option>
+        <option value="custom">Another OpenAI-compatible service</option>
+      </select>
+      <label for="aiurl">Address</label><input id="aiurl" spellcheck="false">
+      <label for="aimodel">Model</label><input id="aimodel" spellcheck="false">
+      <label for="aikey">API key, if it needs one</label><input id="aikey" type="password" autocomplete="off">
+      <button id="aigo" class="primary">Review the whole map</button>
+      <p class="status" id="aistatus" role="status"></p>
+      <p class="fine">Sends file names, structure and findings. If you’ve selected a file, its first 4,000 characters are sent too. Your key stays in this browser.</p>
+    </details>
+    <p class="credit">Made by <a href="https://aakashpadhiyar.github.io/">Aakash Padhiyar</a>. CodeLens is in beta. <a href="https://github.com/aakashpadhiyar/codelens">Source code</a></p>
   </aside>
 
   <main>
-    <svg id="cv" xmlns="http://www.w3.org/2000/svg"><defs id="defs"></defs><g id="vp"></g></svg>
-    <div id="empty">Paste code or load a GitHub repo, then press <b>Analyze</b>.</div>
+    <div class="bar">
+      <p id="what"></p>
+      <div><button id="expsvg">Save as SVG</button><button id="expjson">Save as JSON</button></div>
+    </div>
+    <svg id="cv" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Map of files"><defs id="defs"></defs><g id="vp"></g></svg>
+    <div id="empty">Choose a repo or paste some code to see its map.</div>
+    <div class="zoom"><button id="relayout">Tidy up</button><button id="fit">Fit</button><button id="zo" aria-label="Zoom out">−</button><span id="zoom">100%</span><button id="zi" aria-label="Zoom in">+</button></div>
   </main>
 
-  <aside id="right"></aside>
+  <aside id="right" aria-label="What CodeLens found" tabindex="-1"></aside>
 </div>
-<footer>Created &amp; developed by <a href="https://aakashpadhiyar.github.io/" target="_blank" rel="noopener author">Aakash Padhiyar</a> · <a href="https://github.com/aakashpadhiyar/codelens" target="_blank" rel="noopener">Source on GitHub</a></footer>
 <script src="app.js"></script>
 </body>
 </html>
